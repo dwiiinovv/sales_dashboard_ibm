@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Penjualan 2024</title>
+
+  <!-- Tailwind CSS — menggunakan jsDelivr build (stabil, tanpa warning produksi) -->
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet" />
+
+  <!-- Chart.js via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <!-- Custom stylesheet untuk styling tambahan -->
+  <link rel="stylesheet" href="style.css" />
+
+</head>
+
+<body class="bg-gray-50 text-gray-800 min-h-screen">
+
+  <!-- ============================
+       HEADER / NAVBAR
+  ============================= -->
+  <header class="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <!-- Icon brand -->
+        <div class="w-9 h-9 rounded-lg bg-blue-600 flex items-center justify-center flex-shrink-0">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold text-gray-900 leading-tight">Sales Dashboard</h1>
+          <p class="text-xs text-gray-500">Analitik Penjualan &bull; Tahun 2024</p>
+        </div>
+      </div>
+      <!-- Badge jumlah data aktif -->
+      <div class="flex items-center gap-2 text-sm text-gray-500">
+        <span class="w-2 h-2 rounded-full bg-green-400 inline-block"></span>
+        <span id="activeDataCount">Memuat data...</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- ============================
+         PANEL FILTER
+    ============================= -->
+    <section aria-label="Filter Panel">
+      <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-5">
+        <div class="flex items-center gap-2 mb-4">
+          <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707L13 13.414V19a1 1 0 01-.553.894l-4 2A1 1 0 017 21v-7.586L3.293 6.707A1 1 0 013 6V4z"/>
+          </svg>
+          <h2 class="text-sm font-semibold text-gray-700 uppercase tracking-wide">Filter Data</h2>
+          <button id="btnResetFilter"
+            class="ml-auto text-xs text-blue-600 hover:text-blue-800 font-medium transition-colors duration-200 px-2 py-1 rounded-md hover:bg-blue-50">
+            Reset Filter
+          </button>
+        </div>
+        <!-- Grid 4 filter dropdown -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="flex flex-col gap-1">
+            <label for="filterRegion" class="text-xs font-medium text-gray-500">Region</label>
+            <select id="filterRegion" class="filter-select">
+              <option value="all">Semua Region</option>
+            </select>
+          </div>
+          <div class="flex flex-col gap-1">
+            <label for="filterCategory" class="text-xs font-medium text-gray-500">Kategori Produk</label>
+            <select id="filterCategory" class="filter-select">
+              <option value="all">Semua Kategori</option>
+            </select>
+          </div>
+          <div class="flex flex-col gap-1">
+            <label for="filterCustomerType" class="text-xs font-medium text-gray-500">Tipe Pelanggan</label>
+            <select id="filterCustomerType" class="filter-select">
+              <option value="all">Semua Tipe</option>
+            </select>
+          </div>
+          <div class="flex flex-col gap-1">
+            <label for="filterChannel" class="text-xs font-medium text-gray-500">Sales Channel</label>
+            <select id="filterChannel" class="filter-select">
+              <option value="all">Semua Channel</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================
+         KPI CARDS
+    ============================= -->
+    <section aria-label="Key Performance Indicators">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+
+        <!-- KPI: Total Revenue -->
+        <article class="kpi-card border-l-4 border-blue-500">
+          <div class="kpi-icon bg-blue-50 text-blue-600">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </div>
+          <div>
+            <p class="kpi-label">Total Revenue</p>
+            <p class="kpi-value" id="kpiRevenue">—</p>
+          </div>
+        </article>
+
+        <!-- KPI: Total Transaksi -->
+        <article class="kpi-card border-l-4 border-emerald-500">
+          <div class="kpi-icon bg-emerald-50 text-emerald-600">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+            </svg>
+          </div>
+          <div>
+            <p class="kpi-label">Total Transaksi</p>
+            <p class="kpi-value" id="kpiTransactions">—</p>
+          </div>
+        </article>
+
+        <!-- KPI: Total Qty Terjual -->
+        <article class="kpi-card border-l-4 border-violet-500">
+          <div class="kpi-icon bg-violet-50 text-violet-600">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+            </svg>
+          </div>
+          <div>
+            <p class="kpi-label">Total Qty Terjual</p>
+            <p class="kpi-value" id="kpiQuantity">—</p>
+          </div>
+        </article>
+
+        <!-- KPI: Rata-rata Diskon -->
+        <article class="kpi-card border-l-4 border-amber-500">
+          <div class="kpi-icon bg-amber-50 text-amber-600">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M7 7h.01M17 17h.01M7 17L17 7M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z"/>
+            </svg>
+          </div>
+          <div>
+            <p class="kpi-label">Rata-rata Diskon</p>
+            <p class="kpi-value" id="kpiDiscount">—</p>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- ============================
+         ROW 1: Sales Trend + Revenue per Region
+    ============================= -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div class="chart-card lg:col-span-2">
+        <div class="chart-header">
+          <h3 class="chart-title">Tren Penjualan Bulanan</h3>
+          <span class="chart-subtitle">Revenue per bulan (Rp)</span>
+        </div>
+        <div class="chart-body">
+          <canvas id="chartSalesTrend"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-header">
+          <h3 class="chart-title">Revenue per Region</h3>
+          <span class="chart-subtitle">Perbandingan antar wilayah</span>
+        </div>
+        <div class="chart-body chart-body--sm">
+          <canvas id="chartRegion"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================
+         ROW 2: Revenue per Kategori + Qty per Kategori
+    ============================= -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="chart-card">
+        <div class="chart-header">
+          <h3 class="chart-title">Revenue per Kategori Produk</h3>
+          <span class="chart-subtitle">Total revenue berdasarkan kategori</span>
+        </div>
+        <div class="chart-body">
+          <canvas id="chartCategory"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-header">
+          <h3 class="chart-title">Quantity Terjual per Kategori</h3>
+          <span class="chart-subtitle">Total unit terjual per kategori produk</span>
+        </div>
+        <div class="chart-body">
+          <canvas id="chartQtyCategory"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================
+         ROW 3: Sales per Sales Rep + Customer Type
+    ============================= -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div class="chart-card lg:col-span-2">
+        <div class="chart-header">
+          <h3 class="chart-title">Performa Sales Representative</h3>
+          <span class="chart-subtitle">Revenue yang dihasilkan per sales rep</span>
+        </div>
+        <div class="chart-body">
+          <canvas id="chartSalesRep"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-header">
+          <h3 class="chart-title">Distribusi Tipe Pelanggan</h3>
+          <span class="chart-subtitle">B2B vs B2C</span>
+        </div>
+        <div class="chart-body chart-body--sm flex items-center justify-center">
+          <canvas id="chartCustomerType"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================
+         ROW 4: Payment Method + Sales Channel + Scatter
+    ============================= -->
+    <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div class="chart-card">
+        <div class="chart-header">
+          <h3 class="chart-title">Metode Pembayaran</h3>
+          <span class="chart-subtitle">Frekuensi penggunaan</span>
+        </div>
+        <div class="chart-body chart-body--sm flex items-center justify-center">
+          <canvas id="chartPayment"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-header">
+          <h3 class="chart-title">Distribusi Sales Channel</h3>
+          <span class="chart-subtitle">Proporsi per channel penjualan</span>
+        </div>
+        <div class="chart-body chart-body--sm flex items-center justify-center">
+          <canvas id="chartChannel"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-header">
+          <h3 class="chart-title">Diskon vs Revenue</h3>
+          <span class="chart-subtitle">Korelasi diskon terhadap revenue transaksi</span>
+        </div>
+        <div class="chart-body chart-body--sm">
+          <canvas id="chartScatter"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================
+         ROW 5: Top 10 Penjualan Tertinggi
+    ============================= -->
+    <section>
+      <div class="chart-card">
+        <div class="chart-header">
+          <h3 class="chart-title">Top 10 Transaksi Revenue Tertinggi</h3>
+          <span class="chart-subtitle">Berdasarkan nilai penjualan bersih</span>
+        </div>
+        <div class="chart-body">
+          <canvas id="chartTop10"></canvas>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============================
+       FOOTER
+  ============================= -->
+  <footer class="mt-10 border-t border-gray-200 bg-white">
+    <div class="max-w-7xl mx-auto px-6 py-4 text-center text-xs text-gray-400">
+      Data bersumber dari <span class="font-medium">sales_data.json</span> &bull; Dashboard Penjualan 2024
+    </div>
+  </footer>
+
+  <!-- Script JS utama -->
+  <script src="script.js"></script>
+</body>
+</html>
